@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise Vibe | New Flow</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 3px solid #333;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #222;
+            margin-bottom: 1.5rem;
+            font-size: 1.6rem;
+            line-height: 1.4;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #dc3545;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 1.5rem;
+            min-height: 60px;
+        }
+
+        button {
+            background-color: #222;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: #000;
+            transform: scale(1.03);
+        }
+
+        button.secondary {
+            background-color: #6c757d;
+        }
+
+        button.runaway {
+            position: fixed;
+            z-index: 9999;
+            transition: left 0.1s ease, top 0.1s ease;
+        }
+
+        .emoji {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Extreme gift screen theme */
+        .gift-bg {
+            background: #ffc107 !important;
+            border-color: #dc3545 !important;
+        }
+        .gift-text {
+            font-size: 1.8rem !important;
+            color: #dc3545 !important;
+            font-weight: 900 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STEP 1: To kaise hy ap log -->
+    <div id="step1" class="card">
+        <div class="emoji">👋🔥</div>
+        <h1>To kaise hy ap log.....</h1>
+        <div class="btn-container">
+            <button onclick="handleMood('kha')">Kha yam 😊</button>
+            <button onclick="handleMood('na-kha')" class="secondary">Mood ke naym jani 😒</button>
+        </div>
+    </div>
+
+    <!-- STEP 2: Pashto Reply Screen -->
+    <div id="step2-response" class="card hidden">
+        <div class="emoji">🤫</div>
+        <h1 id="response-text"></h1>
+        <div class="btn-container">
+            <button onclick="goToAskQuestion()">Dala Aage Chalo ➡️</button>
+        </div>
+    </div>
+
+    <!-- STEP 3: Aik sawal poch sakta hu ? -->
+    <div id="step3-permission" class="card hidden">
+        <div class="emoji">🤔</div>
+        <h1>Aik sawal poch sakta hu ?</h1>
+        <div class="btn-container">
+            <button id="btn-yes-perm" onclick="handlePermissionYes()">Yes</button>
+            <button id="btn-no-perm" onmouseover="runAwayNo()" class="secondary runaway">No</button>
+        </div>
+    </div>
+
+    <!-- STEP 4: The Main Question -->
+    <div id="step4-question" class="card">
+        <div class="emoji">🤨👑</div>
+        <h1>AIZAZ SUDANI AUR TUR KWANI D KANA ?</h1>
+        <div class="btn-container">
+            <button onclick="handleFinalAnswer('yes')">Yes</button>
+            <button onclick="handleFinalAnswer('no')" class="secondary">No</button>
+        </div>
+    </div>
+
+    <!-- STEP 5: Final OutCome Reveal -->
+    <div id="step5-reveal" class="card hidden">
+        <div class="emoji" id="final-emoji"></div>
+        <h1 id="final-text"></h1>
+        <div class="btn-container">
+            <button onclick="restartFlow()">Shuru Se Lagao 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // Make sure it starts properly at step 1
+        document.addEventListener("DOMContentLoaded", () => {
+            hideAllCards();
+            document.getElementById('step1').classList.remove('hidden');
+        });
+
+        function hideAllCards() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2-response').classList.add('hidden');
+            document.getElementById('step3-permission').classList.add('hidden');
+            document.getElementById('step4-question').classList.add('hidden');
+            document.getElementById('step5-reveal').classList.add('hidden');
+        }
+
+        // Handle Pashto Choice
+        function handleMood(choice) {
+            hideAllCards();
+            const responseTxt = document.getElementById('response-text');
+            
+            if(choice === 'kha') {
+                responseTxt.innerText = "Kuna warkwa che nur hm kha she";
+            } else {
+                responseTxt.innerText = "Kuna warkwa che mood de kha she";
+            }
+            document.getElementById('step2-response').classList.remove('hidden');
+        }
+
+        function goToAskQuestion() {
+            hideAllCards();
+            resetNoButton();
+            document.getElementById('step3-permission').classList.remove('hidden');
+        }
+
+        // If clicks Yes on Permission
+        function handlePermissionYes() {
+            const yesBtn = document.getElementById('btn-yes-perm');
+            yesBtn.innerText = "Obade ghaim k no de kare o";
+            
+            // Move to main question after a slight dynamic delay to read text
+            setTimeout(() => {
+                hideAllCards();
+                document.getElementById('step4-question').classList.remove('hidden');
+            }, 2000);
+        }
+
+        // Runaway logic + dynamic label shift for NO
+        function runAwayNo() {
+            const btn = document.getElementById('btn-no-perm');
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth - 40) + 20;
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight - 40) + 20;
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+            
+            btn.innerText = "Za kuni sawal ora....";
+        }
+
+        function resetNoButton() {
+            const btn = document.getElementById('btn-no-perm');
+            btn.removeAttribute('style');
+            btn.className = 'secondary runaway';
+            btn.innerText = "No";
+            document.getElementById('btn-yes-perm').innerText = "Yes";
+        }
+
+        // Final Question Logic
+        function handleFinalAnswer(output) {
+            hideAllCards();
+            const targetCard = document.getElementById('step5-reveal');
+            const finalText = document.getElementById('final-text');
+            const finalEmoji = document.getElementById('final-emoji');
+
+            // Reset custom style classes
+            targetCard.classList.remove('gift-bg');
+            finalText.classList.remove('gift-text');
+
+            if(output === 'yes') {
+                targetCard.classList.add('gift-bg');
+                finalText.classList.add('gift-text');
+                finalEmoji.innerText = "🎁🍆👑";
+                finalText.innerText = "Congrats apka jawab sae hua apke liye hy 9 inch ka laura in gift";
+            } else {
+                finalEmoji.innerText = "💩💀";
+                finalText.innerText = "Ghule ye ka singa";
+            }
+            targetCard.classList.remove('hidden');
+        }
+
+        function restartFlow() {
+            hideAllCards();
+            resetNoButton();
+            document.getElementById('step1').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
